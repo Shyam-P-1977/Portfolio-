@@ -228,6 +228,7 @@ dd {font-weight:650}
 .filters button,.tabs button {min-height:40px;padding:0 17px;font-size:14px;border:1px solid var(--line)}
 .filters button[aria-pressed=true],.tabs button[aria-pressed=true] {color:var(--paper);background:var(--text);border-color:var(--text)}
 .deck {margin-top:40px;outline-offset:-4px}
+#cards:empty {height:clamp(452px,50vw,590px)}
 #cards {display:grid;grid-template-columns:minmax(0,1fr);width:min(84%,600px);margin:auto;perspective:1400px;user-select:none;touch-action:pan-y pinch-zoom;cursor:grab}
 .project {
   --gap:96%;--turn:0deg;
@@ -357,6 +358,7 @@ dialog::backdrop {background:#17110ecc;backdrop-filter:blur(6px)}
 }
 @media(min-width:1000px) {
   .showcase .wrap {display:grid;grid-template-columns:auto 1fr;align-items:center}
+  #cards:empty {height:348px}
   .showcase .eyebrow {grid-column:1/-1}
   .showcase h2 {margin-bottom:0}
   .filters {justify-self:end;margin-top:16px}
@@ -374,7 +376,14 @@ dialog::backdrop {background:#17110ecc;backdrop-filter:blur(6px)}
 }
 @media(max-width:760px) {
   header {background:var(--paper);backdrop-filter:none}
-  .glow {animation:none}
+  /* Avoid rasterizing a large animated grid and several nested shadows on phones. */
+  .glow {animation:none;inset:-14%;background:radial-gradient(ellipse,#ffae7350,transparent 70%)}
+  .studio::before {display:none}
+  .stamp {filter:none}
+  .underline,#role::after {animation:none}
+  .studio {perspective:none}
+  .polaroid {animation:none;transform:rotate(5.5deg);box-shadow:0 12px 20px -4px #47270a45}
+  .tape {background:#ebd5a9cf;clip-path:none}
   .project:not(.current) {filter:none}
   .project {transform:translateX(calc(var(--place) * 100% + var(--drag,0px))) scale(calc(1 - var(--depth)*.08))}
   .showcase {padding-top:64px}

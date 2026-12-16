@@ -60,7 +60,7 @@ function navigation() {
     if (!queued) { queued = true; requestAnimationFrame(update); }
   }, {passive:true});
   addEventListener('resize', update);
-  update();
+  requestAnimationFrame(update);
 }
 
 // Only animate elements entering the viewport. Static content is visible without JS.
@@ -83,7 +83,7 @@ function revealOnScroll() {
     }
   }, {rootMargin:'0px 0px 24px'});
   document.querySelectorAll('.reveal,[data-count]').forEach(el => {
-    if (el.classList.contains('reveal') && el.getBoundingClientRect().top > innerHeight) el.classList.add('waiting');
+    if (el.classList.contains('reveal')) el.classList.add('waiting');
     observer.observe(el);
   });
 }

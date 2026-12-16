@@ -124,7 +124,7 @@ function arrowKey(event, fn) {
 }
 
 // Keep each DOM node stable across filters so the deck can animate to its new order.
-const cards = projects.map(project => {
+function createCard(project) {
   const card = document.createElement('article');
   card.className = 'project';
   card.innerHTML = `
@@ -144,10 +144,10 @@ const cards = projects.map(project => {
   card.onclick = () => {
     if (card.dataset.side) select(active + Number(card.dataset.side));
   };
-  stack.append(card);
   return card;
-});
-let filtered = [...cards];
+}
+let cards = [];
+let filtered = [];
 let active = 0;
 
 function position(offset = 0) {
@@ -182,6 +182,10 @@ function select(index) {
 }
 
 function setupDeck() {
+  if (cards.length) return;
+  cards = projects.map(createCard);
+  filtered = [...cards];
+  stack.replaceChildren(...cards);
   document.querySelectorAll('.filters button').forEach(button => {
     button.onclick = () => {
       const by = button.textContent;
@@ -257,7 +261,20 @@ function setupIndex() {
 }
 
 export function initGallery() {
-  setupDeck();
+  // Build the depth layers just before they enter the viewport. The image index
+  // and direct anchor navigation work independently of the project deck.
+  const observer = new IntersectionObserver(entries => {
+    if (entries.some(entry => entry.isIntersecting)) {
+      observer.disconnect();
+      setupDeck();
+    }
+  }, {rootMargin:'800px 0px'});
+  observer.observe($('#projects'));
+  $('#projects').addEventListener('focusin', setupDeck, {once:true});
+  $('#projects').addEventListener('pointerdown', setupDeck, {once:true, capture:true});
+  for (const link of document.querySelectorAll('a[href="#projects"]')) {
+    link.addEventListener('click', setupDeck, {once:true});
+  }
   setupIndex();
   for (const dialog of [gallery,detail,viewer]) {
     dialog.querySelector('.close').onclick = () => dialog.close();
